@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0d5cab" />
+  <title>IGS Kreyenbrück – Filmmusik Trainer</title>
+  <style>
+    :root{
+      --bg:#0f1220;
+      --card:#171b2e;
+      --card2:#1f2440;
+      --text:#f5f7ff;
+      --muted:#c7d1ea;
+      --accent:#0d5cab;
+      --accent2:#1b7f5f;
+      --ok:#2fb36f;
+      --bad:#e55757;
+      --warn:#ffb84d;
+      --border:rgba(255,255,255,.1);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#0d1020,#12162a);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    body{min-height:100vh}
+    .wrap{max-width:860px;margin:0 auto;padding:18px 14px 32px}
+    .hero,.card{
+      background:linear-gradient(180deg,var(--card),var(--card2));
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:18px;
+      box-shadow:0 12px 30px rgba(0,0,0,.28);
+      margin-top:14px;
+    }
+    .hero{background:linear-gradient(135deg,rgba(13,92,171,.35),rgba(27,127,95,.25))}
+    h1,h2,p{margin:0}
+    h1{font-size:clamp(28px,6vw,42px);line-height:1.05;margin-bottom:8px}
+    h2{font-size:22px;margin-bottom:8px}
+    p{line-height:1.5}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .pill{
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--muted);
+      padding:9px 12px;
+      border-radius:999px;
+      font-size:14px;
+    }
+    .btn{
+      appearance:none;border:none;cursor:pointer;width:100%;
+      padding:15px 16px;border-radius:16px;font-size:16px;font-weight:700;
+      color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow:0 8px 18px rgba(13,92,171,.28);
+    }
+    .btn.secondary{
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .btn.warn{
+      background:linear-gradient(135deg,#ffb84d,#ff8f4d);
+      box-shadow:0 8px 18px rgba(255,184,77,.22);
+    }
+    .btn.small{width:auto;padding:11px 14px;font-size:14px}
+    .hidden{display:none!important}
+    .progress{
+      width:100%;height:12px;border-radius:999px;overflow:hidden;
+      background:rgba(255,255,255,.08);border:1px solid var(--border);margin:10px 0 16px;
+    }
+    .bar{
+      height:100%;width:0%;
+      background:linear-gradient(90deg,var(--accent),#7cf0ff);
+      transition:width .3s ease;
+    }
+    .topbar{
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+      font-size:14px;color:var(--muted);
+    }
+    .question{font-size:clamp(22px,4.8vw,31px);line-height:1.2;font-weight:800;margin-bottom:14px}
+    .answers{display:grid;gap:10px}
+    .answer{
+      text-align:left;width:100%;padding:14px;border-radius:16px;
+      border:1px solid var(--border);background:rgba(255,255,255,.05);
+      color:var(--text);font-size:16px;cursor:pointer;
+    }
+    .answer.correct{background:rgba(47,179,111,.18);border-color:rgba(47,179,111,.5)}
+    .answer.wrong{background:rgba(229,87,87,.18);border-color:rgba(229,87,87,.5)}
+    .explain{
+      margin-top:12px;padding:14px;border-radius:16px;
+      background:rgba(255,255,255,.05);border:1px solid var(--border);
+      color:var(--muted);line-height:1.5;
+    }
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .stat{
+      background:rgba(255,255,255,.05);border:1px solid var(--border);
+      border-radius:18px;padding:14px;text-align:center;
+    }
+    .big{font-size:28px;font-weight:800;margin-top:4px}
+    .noteBox{text-align:center;background:linear-gradient(135deg,rgba(13,92,171,.18),rgba(27,127,95,.16))}
+    .noteBig{font-size:68px;font-weight:900;line-height:1}
+    ul{margin:0;padding-left:20px}
+    li{margin:6px 0;color:var(--muted);line-height:1.55}
+    .footer{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
+    .review-item{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+    .review-item:first-child{border-top:none}
+    .mode-card{
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px;
+      background:rgba(255,255,255,.04);
+      flex:1 1 250px;
+    }
+    .mode-title{font-size:18px;font-weight:800;margin-bottom:6px}
+    .timer{
+      padding:8px 12px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      font-weight:700;
+      color:#fff;
+    }
+    .timer.low{background:rgba(255,184,77,.16);border-color:rgba(255,184,77,.4);color:#ffe1b2}
+    .timer.critical{background:rgba(229,87,87,.18);border-color:rgba(229,87,87,.45);color:#ffd0d0}
+    .notice{
+      padding:12px 14px;border-radius:16px;background:rgba(255,184,77,.12);
+      border:1px solid rgba(255,184,77,.28);color:#ffe1b2;line-height:1.5
+    }
+    a.inline-link{color:#b9d8ff}
+    @media (min-width:700px){ .stats{grid-template-columns:repeat(4,1fr)} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="startScreen">
+      <div class="hero">
+        <h1>🏫 IGS Kreyenbrück – Filmmusik Trainer</h1>
+        <p class="muted">Vorbereitung auf die Klassenarbeit Musik: Filmmusik, Leitmotiv und Wirkungsanalyse – im Stil eines Schultrainers mit Auswertung, Timer und Prüfungsmodus.</p>
+      </div>
+
+      <div class="card">
+        <div class="notice">
+          <strong>iPhone-Hinweis:</strong> Diese Version ist für Safari vorbereitet. Wenn du nur eine Vorschau aus der Dateien-App siehst, funktionieren Buttons auf iPhones oft nicht. Am zuverlässigsten läuft sie als echte Webseite im Browser.
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <div class="pill">🏫 Schul-Design</div>
+        <div class="pill">✅ Sofort auswertbar</div>
+        <div class="pill">🏆 Note 1–6</div>
+        <div class="pill">⏱ Timer & Prüfung</div>
+        <div class="pill">🎼 Echte Aufgabenformen</div>
+      </div>
+
+      <div class="card">
+        <h2>Inhalte der Klassenarbeitsvorbereitung</h2>
+        <ul>
+          <li>24 schulnahe Aufgaben zu Filmmusik</li>
+          <li>Fachbegriffe: paraphrasierend, kontrapunktierend, polarisierend</li>
+          <li>Leitmotiv: Definition, Merkmale und Bedeutung</li>
+          <li>Tempo, Rhythmus, Tonhöhe, Klangfarbe und Wirkung</li>
+          <li>Aufgaben wie in der Klassenarbeit: Begriffe zuordnen, Wirkung erklären, Leitmotiv erkennen</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Modus wählen – IGS Kreyenbrück</h2>
+        <div class="row">
+          <div class="mode-card">
+            <div class="mode-title">🧠 Übungsmodus</div>
+            <p class="muted">Mit Erklärungen nach jeder Frage. Gut zum Lernen und Wiederholen.</p>
+            <div style="height:12px"></div>
+            <button class="btn" id="practiceBtn">Üben starten</button>
+          </div>
+          <div class="mode-card">
+            <div class="mode-title">📝 Prüfungsmodus</div>
+            <p class="muted">12 Minuten Zeit. Keine Erklärungen während des Tests. Am Ende automatische Auswertung mit Note.</p>
+            <div style="height:12px"></div>
+            <button class="btn warn" id="examBtn">Prüfung starten</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Deine Statistik</h2>
+        <div class="stats">
+          <div class="stat"><div class="muted">Versuche</div><div class="big" id="sAttempts">0</div></div>
+          <div class="stat"><div class="muted">Bester Score</div><div class="big" id="sBest">0%</div></div>
+          <div class="stat"><div class="muted">Beste Note</div><div class="big" id="sBestGrade">–</div></div>
+          <div class="stat"><div class="muted">Letzter Score</div><div class="big" id="sLast">0%</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="btn secondary" id="resetStatsBtn">Statistik zurücksetzen</button>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="hidden">
+      <div class="card">
+        <div class="topbar">
+          <div id="counter">Frage 1 von 24</div>
+          <div class="row" style="align-items:center">
+            <div id="modeBadge" class="pill">Übungsmodus</div>
+            <div id="timerBox" class="timer hidden">12:00</div>
+          </div>
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="topbar" style="margin-bottom:12px">
+          <div id="liveScore">Punkte: 0</div>
+          <div id="answeredInfo">Noch offen</div>
+        </div>
+        <div class="question" id="questionText"></div>
+        <div class="answers" id="answers"></div>
+        <div class="explain hidden" id="explainBox"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn small secondary hidden" id="nextBtn">Weiter</button>
+          <button class="btn small secondary" id="finishNowBtn">Jetzt auswerten</button>
+          <button class="btn small secondary" id="stopBtn">Abbrechen</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="hidden">
+      <div class="card noteBox">
+        <div class="muted" id="resultModeLabel">Deine Klassennote</div>
+        <div class="noteBig" id="gradeBig">2</div>
+        <p style="margin-top:10px;font-weight:700;font-size:18px" id="resultLine">20 von 24 richtig</p>
+        <p class="muted" id="percentLine">83%</p>
+        <p class="muted" id="timeLine"></p>
+      </div>
+
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="muted">Richtige</div><div class="big" id="correctCount">0</div></div>
+          <div class="stat"><div class="muted">Falsche</div><div class="big" id="wrongCount">0</div></div>
+          <div class="stat"><div class="muted">Quote</div><div class="big" id="percentCount">0%</div></div>
+          <div class="stat"><div class="muted">Fragen</div><div class="big" id="totalCount">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lernhinweise</h2>
+        <div id="review" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <button class="btn" id="restartPracticeBtn">Übungsmodus starten</button>
+        <div style="height:10px"></div>
+        <button class="btn warn" id="restartExamBtn">Prüfungsmodus starten</button>
+        <div style="height:10px"></div>
+        <button class="btn secondary" id="homeBtn">Zur Startseite</button>
+      </div>
+    </section>
+
+    <div class="footer">Eine einzelne HTML-Datei – ideal zum Verschicken über WhatsApp. Für iPhones am zuverlässigsten als Weblink in Safari.</div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "Aufgabe 1: Nenne die wichtigste Grundfunktion von Filmmusik in einer Szene.", answers: ["Sie beeinflusst Stimmung und Wirkung der Szene.","Sie ersetzt grundsätzlich jedes Geräusch.","Sie ist nur im Abspann wichtig.","Sie hat keine Verbindung zum Bild."], correct: 0, explanation: "Filmmusik hilft, die Stimmung einer Szene zu erzeugen und die Wirkung auf das Publikum zu lenken." },
+      { q: "Aufgabe 2: Welche Aspekte sollst du bei der Beschreibung von Filmmusik in Stichworten nennen?", answers: ["Nur den Titel des Musikstücks","Beschaffenheit, Charakter und Wirkung","Nur die Handlung der Szene","Nur die Kostüme der Figuren"], correct: 1, explanation: "Für eine gute Analyse brauchst du musikalische Merkmale und ihre Wirkung, nicht nur den Szeneninhalt." },
+      { q: "Aufgabe 3: Die Musik passt zur traurigen Szene und verstärkt deren Gefühl. Wie nennt man das?", answers: ["paraphrasierend","kontrapunktierend","neutralisierend","isolierend"], correct: 0, explanation: "Paraphrasierende Musik unterstützt das, was im Bild bereits zu sehen und zu fühlen ist." },
+      { q: "Aufgabe 4: Zu einer brutalen Szene erklingt fröhliche Musik. Wie nennt man dieses Verhältnis von Bild und Musik?", answers: ["paraphrasierend","kontrapunktierend","gleichförmig","harmonisierend"], correct: 1, explanation: "Kontrapunktierende Musik steht im Gegensatz zum Bild und kann dadurch irritieren oder eine besondere Wirkung erzeugen." },
+      { q: "Aufgabe 5: Welche Aussage erklärt polarisierende Musik am besten?", answers: ["Sie schärft oder verstärkt die Richtung der Wirkung besonders stark.","Sie hat auf das Bild überhaupt keinen Einfluss.","Sie kommt nur in stummen Filmen vor.","Sie darf nur sehr leise sein."], correct: 0, explanation: "Polarisierende Musik lenkt die Wahrnehmung besonders deutlich in eine bestimmte emotionale Richtung." },
+      { q: "Aufgabe 6: Was ist ein Leitmotiv?", answers: ["Ein wiederkehrendes musikalisches Motiv mit Bedeutung","Ein zufälliges Geräusch ohne Funktion","Ein Lied im Abspann","Ein Solo ohne Bezug zur Handlung"], correct: 0, explanation: "Ein Leitmotiv taucht wiederholt auf und verweist auf eine Figur, Idee, Stimmung oder Gefahr." },
+      { q: "Aufgabe 7: Ein Leitmotiv kann in einem Film stehen für ...", answers: ["eine Figur, einen Ort, eine Idee oder eine Stimmung","nur für den Titel des Films","nur für den Komponisten","nur für lustige Szenen"], correct: 0, explanation: "Leitmotive können sehr unterschiedliche Bedeutungen tragen und helfen beim Wiedererkennen." },
+      { q: "Aufgabe 8: Welche Merkmale solltest du bei der Beschreibung eines Leitmotivs beachten?", answers: ["Tonhöhe, Rhythmus, Tempo, Lautstärke, Instrumente, Klangfarbe","Nur die Haarfarbe der Figur","Nur die Länge des Films","Nur den Namen des Regisseurs"], correct: 0, explanation: "Diese musikalischen Merkmale helfen dir, die Musik fachsprachlich genau zu beschreiben." },
+      { q: "Aufgabe 9: Welche Wirkung haben tiefe Töne häufig?", answers: ["bedrohlich, schwer oder ernst","immer lustig und leicht","immer romantisch","gar keine"], correct: 0, explanation: "Tiefe Töne werden oft mit Gefahr, Macht, Ernst oder Dunkelheit verbunden." },
+      { q: "Aufgabe 10: Welche Wirkung können hohe Töne haben?", answers: ["leicht, hell, fein oder angespannt","immer nur traurig","immer stärker als tiefe Töne","nur böse"], correct: 0, explanation: "Hohe Töne können je nach Kontext leicht, schwebend, nervös oder hell wirken." },
+      { q: "Aufgabe 11: Was beschreibt das Tempo der Musik?", answers: ["wie schnell oder langsam sie ist","wie hoch alle Töne sind","wie viele Personen im Film mitspielen","wie dunkel die Szene ist"], correct: 0, explanation: "Tempo meint die Geschwindigkeit der Musik und beeinflusst ihre Wirkung stark." },
+      { q: "Aufgabe 12: Was beschreibt der Rhythmus?", answers: ["die zeitliche Ordnung von Tönen und Pausen","nur die Lautstärke","nur die Instrumente","die Kameraführung"], correct: 0, explanation: "Rhythmus beschreibt, wie Töne und Pausen zeitlich gegliedert sind." },
+      { q: "Aufgabe 13: Warum ist die Klangfarbe bei einer Musikbeschreibung wichtig?", answers: ["Weil sie hilft, die Wirkung genauer zu erklären","Weil sie nur bei Popmusik vorkommt","Weil sie die Handlung ersetzt","Weil sie wichtiger ist als alles andere"], correct: 0, explanation: "Klangfarbe beschreibt, ob Musik etwa dunkel, hell, weich oder hart klingt." },
+      { q: "Aufgabe 14: Welche Aussage zu Instrumenten ist fachlich sinnvoll?", answers: ["Unterschiedliche Instrumente erzeugen unterschiedliche Wirkungen.","Instrumente spielen für die Wirkung keine Rolle.","Man darf in Analysen keine Instrumente nennen.","Streicher und Blechbläser klingen immer gleich."], correct: 0, explanation: "Instrumente prägen die Klangfarbe und damit auch die Stimmung einer Szene." },
+      { q: "Aufgabe 15: Ein wiederkehrendes Motiv ertönt schon, bevor die Figur erscheint. Was bewirkt das?", answers: ["Es kündigt die Figur oder Idee an.","Es hat keine Bedeutung.","Es beendet die Szene.","Es zeigt nur das Filmstudio."], correct: 0, explanation: "Leitmotive können Figuren oder Gefahren ankündigen, noch bevor sie sichtbar sind." },
+      { q: "Aufgabe 16: Was sollte man in einer Klassenarbeit bei der Analyse von Filmmusik besonders erklären?", answers: ["die Verbindung zwischen Musik und Bild","nur die eigene Lieblingsstelle","nur den Inhalt des Films","nur die Namen der Schauspieler"], correct: 0, explanation: "Die zentrale Frage lautet: Wie wirkt die Musik zusammen mit dem Bild?" },
+      { q: "Aufgabe 17: Welcher Ausdruck ist für die Klassenarbeit am besten geeignet?", answers: ["Die tiefen Streicher wirken bedrohlich.","Die Musik ist irgendwie cool.","Das Lied ist nice.","Die Szene ist halt spannend."], correct: 0, explanation: "Fachsprachliche und genaue Formulierungen sind in der Analyse viel stärker als ungenaue Alltagswörter." },
+      { q: "Aufgabe 18: Musik mit starkem, regelmäßigem Puls wirkt oft ...", answers: ["antreibend, geordnet oder spannungssteigernd","immer traurig","immer lustig","grundsätzlich chaotisch"], correct: 0, explanation: "Ein klarer Puls kann Spannung aufbauen und eine Szene vorantreiben." },
+      { q: "Aufgabe 19: Welche Antwort ist am sinnvollsten, wenn du die Wirkung beschreiben sollst?", answers: ["Ich nenne ein Merkmal und erkläre dann die Wirkung.","Ich schreibe nur: schön.","Ich beschreibe nur das Bild, nicht die Musik.","Ich nenne nur die Instrumente ohne Erklärung."], correct: 0, explanation: "Gute Antworten verbinden Beobachtung und Deutung, also Merkmal plus Wirkung." },
+      { q: "Aufgabe 20: Welches Beispiel beschreibt bedrohliche Filmmusik am ehesten?", answers: ["tiefe Lage, dunkle Klangfarbe, langsames oder drängendes Tempo","hohe Flöte, lockerer Tanzrhythmus, helle Dur-Wirkung","nur Stille und kein Klang","nur ein einziger sehr kurzer Ton ohne Zusammenhang"], correct: 0, explanation: "Tiefe Töne, dunkle Klangfarben und spannungsvolle Rhythmen werden oft als bedrohlich wahrgenommen." },
+      { q: "Aufgabe 21: Warum helfen Leitmotive dem Publikum?", answers: ["Sie schaffen Wiedererkennung.","Sie machen den Film unverständlicher.","Sie ersetzen die Handlung.","Sie sind nur Dekoration."], correct: 0, explanation: "Wiederkehrende Motive verknüpfen Musik und Bedeutung sehr schnell im Kopf der Zuschauer." },
+      { q: "Aufgabe 22: Welche Antwort zeigt am besten, dass du Musik fachsprachlich beschreiben kannst?", answers: ["Das Tempo ist langsam, die Lautstärke steigt an und die tiefen Streicher wirken bedrohlich.","Die Musik ist krass.","Das Lied ist alt.","Die Szene ist dunkel."], correct: 0, explanation: "Eine gute Fachantwort nennt mehrere musikalische Merkmale und erklärt ihre Wirkung." },
+      { q: "Aufgabe 23: Was ist bei der Vorbereitung auf die Klassenarbeit besonders wichtig?", answers: ["die zentralen Begriffe und Wirkungen sicher beherrschen","nur die Überschriften lesen","nur Filmtitel auswendig lernen","nur die Geschichte des Kinos wiederholen"], correct: 0, explanation: "Du solltest die wichtigsten Begriffe, Wirkungen und Beschreibungsmerkmale sicher anwenden können." },
+      { q: "Aufgabe 24: Welche Aussage über Filmmusik ist insgesamt richtig?", answers: ["Sie kann Stimmung erzeugen, Figuren kennzeichnen und Szenen strukturieren.","Sie ist nur Hintergrund ohne Funktion.","Sie hat nur in Actionfilmen eine Bedeutung.","Sie ist für die Wirkung einer Szene unwichtig."], correct: 0, explanation: "Filmmusik erfüllt mehrere Funktionen gleichzeitig: Stimmung, Wiedererkennung, Struktur und emotionale Lenkung." }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const screens = { start: $("startScreen"), quiz: $("quizScreen"), result: $("resultScreen") };
+    const state = { order: [], current: 0, score: 0, wrongItems: [], answered: false, mode: "practice", timerSeconds: 720, timerInterval: null, startTimestamp: null, timeSpentSeconds: 0, autoFinished: false };
+
+    function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function gradeFromPercent(percent){ if(percent>=92) return "1"; if(percent>=81) return "2"; if(percent>=67) return "3"; if(percent>=50) return "4"; if(percent>=30) return "5"; return "6"; }
+    function loadStats(){ const raw=localStorage.getItem("filmmusik_app_stats"); return raw ? JSON.parse(raw) : {attempts:0,bestPercent:0,bestGrade:"–",lastPercent:0}; }
+    function renderStats(){ const s=loadStats(); $("sAttempts").textContent=s.attempts; $("sBest").textContent=s.bestPercent + "%"; $("sBestGrade").textContent=s.bestGrade; $("sLast").textContent=s.lastPercent + "%"; }
+    function saveStats(percent, grade){ const s=loadStats(); s.attempts+=1; s.lastPercent=percent; if(percent>s.bestPercent){ s.bestPercent=percent; s.bestGrade=grade; } else if(percent===s.bestPercent){ const best=s.bestGrade==="–"?7:Number(s.bestGrade); if(Number(grade)<best) s.bestGrade=grade; } localStorage.setItem("filmmusik_app_stats", JSON.stringify(s)); renderStats(); }
+    function resetStats(){ localStorage.removeItem("filmmusik_app_stats"); renderStats(); alert("Statistik wurde zurückgesetzt."); }
+    function showScreen(name){ Object.values(screens).forEach(s => s.classList.add("hidden")); screens[name].classList.remove("hidden"); }
+    function formatTime(seconds){ const m=Math.floor(seconds/60); const s=seconds%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+    function stopTimer(){ if(state.timerInterval){ clearInterval(state.timerInterval); state.timerInterval=null; } }
+    function updateTimerUI(){ const box=$("timerBox"); box.textContent=formatTime(state.timerSeconds); box.classList.remove("low","critical"); if(state.timerSeconds<=60){ box.classList.add("critical"); } else if(state.timerSeconds<=180){ box.classList.add("low"); } }
+    function startTimer(){ stopTimer(); $("timerBox").classList.remove("hidden"); updateTimerUI(); state.timerInterval=setInterval(() => { state.timerSeconds -= 1; if(state.timerSeconds<0) state.timerSeconds=0; updateTimerUI(); if(state.timerSeconds<=0){ state.autoFinished=true; finishQuiz(); } }, 1000); }
+
+    function startQuiz(mode){
+      stopTimer();
+      state.mode=mode;
+      state.order=shuffle(questions.map((_, i) => i));
+      state.current=0;
+      state.score=0;
+      state.wrongItems=[];
+      state.answered=false;
+      state.startTimestamp=Date.now();
+      state.timeSpentSeconds=0;
+      state.autoFinished=false;
+      $("modeBadge").textContent = mode === "exam" ? "Prüfungsmodus" : "Übungsmodus";
+      $("answeredInfo").textContent = "Noch offen";
+      if(mode==="exam"){ state.timerSeconds=720; startTimer(); } else { $("timerBox").classList.add("hidden"); }
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      const q=questions[state.order[state.current]];
+      state.answered=false;
+      $("counter").textContent=`Frage ${state.current+1} von ${questions.length}`;
+      $("liveScore").textContent=`Punkte: ${state.score}`;
+      $("bar").style.width=`${(state.current/questions.length)*100}%`;
+      $("questionText").textContent=q.q;
+      $("answers").innerHTML="";
+      $("explainBox").classList.add("hidden");
+      $("explainBox").textContent="";
+      $("nextBtn").classList.add("hidden");
+      $("nextBtn").textContent = state.current === questions.length - 1 ? (state.mode === "exam" ? "Prüfung abgeben" : "Auswertung ansehen") : "Weiter";
+      $("answeredInfo").textContent="Noch offen";
+
+      q.answers.forEach((answer, i) => {
+        const btn=document.createElement("button");
+        btn.className="answer";
+        btn.type="button";
+        btn.textContent=answer;
+        btn.addEventListener("click", () => chooseAnswer(i), {passive:true});
+        $("answers").appendChild(btn);
+      });
+    }
+
+    function chooseAnswer(selectedIndex){
+      if(state.answered) return;
+      state.answered=true;
+      const q=questions[state.order[state.current]];
+      const buttons=Array.from(document.querySelectorAll(".answer"));
+      buttons.forEach((btn, i) => {
+        btn.disabled=true;
+        if(i===q.correct) btn.classList.add("correct");
+        if(i===selectedIndex && i!==q.correct) btn.classList.add("wrong");
+      });
+
+      if(selectedIndex===q.correct){
+        state.score += 1;
+        $("liveScore").textContent=`Punkte: ${state.score}`;
+        $("answeredInfo").textContent="Richtig";
+      } else {
+        $("answeredInfo").textContent="Falsch";
+        state.wrongItems.push({ question:q.q, correct:q.answers[q.correct], explanation:q.explanation });
+      }
+
+      if(state.mode==="practice"){
+        $("explainBox").textContent=q.explanation;
+        $("explainBox").classList.remove("hidden");
+      }
+
+      $("nextBtn").classList.remove("hidden");
+    }
+
+    function nextStep(){
+      if(!state.answered) return;
+      if(state.current < questions.length - 1){
+        state.current += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz(){
+      stopTimer();
+      if(state.startTimestamp){ state.timeSpentSeconds=Math.max(0, Math.round((Date.now() - state.startTimestamp)/1000)); }
+      const total=questions.length;
+      const correct=state.score;
+      const wrong=total-correct;
+      const percent=Math.round((correct/total)*100);
+      const grade=gradeFromPercent(percent);
+
+      $("gradeBig").textContent=grade;
+      $("resultLine").textContent=`${correct} von ${total} richtig`;
+      $("percentLine").textContent=`${percent}%`;
+      $("correctCount").textContent=correct;
+      $("wrongCount").textContent=wrong;
+      $("percentCount").textContent=`${percent}%`;
+      $("totalCount").textContent=total;
+      $("resultModeLabel").textContent = state.mode === "exam" ? "Deine Prüfungsnote" : "Deine Klassennote";
+      $("timeLine").textContent = state.mode === "exam"
+        ? `${state.autoFinished ? "Zeit abgelaufen" : "Prüfung beendet"} · Bearbeitungszeit: ${formatTime(Math.min(state.timeSpentSeconds, 720))}`
+        : `Bearbeitungszeit: ${formatTime(state.timeSpentSeconds)}`;
+
+      const review=$("review");
+      if(state.wrongItems.length===0){
+        review.innerHTML="<p>Starke Leistung. Du hast alles richtig beantwortet.</p>";
+      } else {
+        review.innerHTML=state.wrongItems.map(item => `
+          <div class="review-item">
+            <strong>Frage:</strong> ${item.question}<br>
+            <strong>Richtige Antwort:</strong> ${item.correct}<br>
+            <strong>Erklärung:</strong> ${item.explanation}
+          </div>
+        `).join("");
+      }
+
+      saveStats(percent, grade);
+      $("bar").style.width="100%";
+      showScreen("result");
+    }
+
+    function leaveQuizToHome(){ stopTimer(); showScreen("start"); }
+
+    $("practiceBtn").addEventListener("click", () => startQuiz("practice"));
+    $("examBtn").addEventListener("click", () => startQuiz("exam"));
+    $("restartPracticeBtn").addEventListener("click", () => startQuiz("practice"));
+    $("restartExamBtn").addEventListener("click", () => startQuiz("exam"));
+    $("homeBtn").addEventListener("click", () => showScreen("start"));
+    $("stopBtn").addEventListener("click", leaveQuizToHome);
+    $("nextBtn").addEventListener("click", nextStep);
+    $("finishNowBtn").addEventListener("click", finishQuiz);
+    $("resetStatsBtn").addEventListener("click", resetStats);
+
+    renderStats();
+    showScreen("start");
+  </script>
+</body>
+</html>
